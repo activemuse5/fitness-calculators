@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Fitness Calculators — TDEE, BMR, BMI, 1RM &amp; Running Pace</title>
+    <meta name="description" content="Free fitness calculators: TDEE and calorie needs, BMR, BMI, one-rep max, running pace and ideal body weight. Estimates for healthy adults — no sign-up." />
+    <link rel="canonical" href="https://activemuse5.github.io/fitness-calculators/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Fitness Calculators — TDEE, BMR, BMI, 1RM &amp; Running Pace" />
+    <meta property="og:description" content="Free fitness calculators: TDEE and calorie needs, BMR, BMI, one-rep max, running pace and ideal body weight. Estimates for healthy adults — no sign-up." />
+    <meta property="og:url" content="https://activemuse5.github.io/fitness-calculators/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Fitness Calculators — TDEE, BMR, BMI, 1RM &amp; Running Pace" />
+    <meta name="twitter:description" content="Free fitness calculators: TDEE and calorie needs, BMR, BMI, one-rep max, running pace and ideal body weight. Estimates for healthy adults — no sign-up." />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Fitness Calculators",
+      "url": "https://activemuse5.github.io/fitness-calculators/",
+      "applicationCategory": "HealthApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Free fitness calculators: TDEE and calorie needs, BMR, BMI, one-rep max, running pace and ideal body weight. Estimates for healthy adults — no sign-up."
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is TDEE?",
+          "acceptedAnswer": { "@type": "Answer", "text": "TDEE (total daily energy expenditure) is an estimate of how many calories you burn in a full day, including all activity. It is calculated by multiplying your BMR by an activity factor — here, from 1.2 for sedentary days to 1.9 for extremely active ones. Eating near your TDEE should keep your weight roughly stable." }
+        },
+        {
+          "@type": "Question",
+          "name": "How accurate is the Mifflin–St Jeor equation?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It is the most accurate widely used BMR formula for healthy adults, but it is still an estimate: research finds it lands within about 10% of measured BMR for most people, and individual results vary. Treat the output as a starting point and adjust using your real weight trend over 2–3 weeks." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a one-rep max and which formula should I trust?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A one-rep max (1RM) is the most weight you can lift once with good form. This calculator averages the Epley and Brzycki formulas, which usually agree closely for sets of 2–10 reps. Trust the estimate less above 10 reps, and never test a true max without experience and a spotter." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is BMI reliable?",
+          "acceptedAnswer": { "@type": "Answer", "text": "BMI is a useful population-level screening number, but it cannot tell muscle from fat. Muscular athletes often score “overweight” while being lean, and BMI can understate risk for older adults who have lost muscle. Read it alongside waist size, strength, fitness and how you feel — and ask a professional for a full picture." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is ideal body weight (Devine)?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The Devine formula (1974) estimates weight from height alone: 50 kg for a man at 5 ft (45.5 kg for a woman), plus 2.3 kg for each inch above 5 ft. It was created to calculate drug doses, not as a health target — the healthy BMI band for your height is the more useful reference." }
+        },
+        {
+          "@type": "Question",
+          "name": "Are these numbers medical advice?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Everything here is a general estimate for healthy adults, provided for information only. It is not medical advice and does not diagnose or treat anything. Talk to a doctor, dietitian or qualified coach before making significant changes to your diet, training or medication." }
+        }
+      ]
+    }
+    </script>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --faint: #64748b;
+        --line: #e2e8f0;
+        --accent: #059669;
+        --accent-dark: #047857;
+        --tint: #ecfdf5;
+        --tint-line: #a7f3d0;
+        --warn-bg: #fffbeb;
+        --warn-line: #fde68a;
+        --warn-ink: #92400e;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      a { color: var(--accent-dark); }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+      /* ---------- sticky nav ---------- */
+      .topnav {
+        position: sticky; top: 0; z-index: 50;
+        background: rgba(255,255,255,.96);
+        border-bottom: 1px solid var(--line);
+      }
+      .topnav-inner {
+        max-width: 920px; margin: 0 auto; padding: 8px 16px;
+        display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center;
+      }
+      .topnav a {
+        color: var(--ink); text-decoration: none; font-weight: 600; font-size: .92rem;
+        padding: 8px 10px; border-radius: 8px; min-height: 2.25rem; display: inline-flex; align-items: center;
+      }
+      .topnav a:hover { background: var(--tint); color: var(--accent-dark); }
+
+      .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px 48px; }
+
+      /* ---------- intro ---------- */
+      .intro { padding: 34px 0 6px; }
+      .intro h1 { font-size: clamp(1.7rem, 4.5vw, 2.3rem); line-height: 1.15; margin: 0 0 10px; letter-spacing: -.01em; }
+      .intro p { color: var(--muted); max-width: 62ch; margin: 0 0 14px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chips a {
+        background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+        padding: 7px 14px; font-size: .9rem; font-weight: 600; text-decoration: none; color: var(--ink);
+        min-height: 2.25rem; display: inline-flex; align-items: center;
+      }
+      .chips a:hover { border-color: var(--accent); color: var(--accent-dark); }
+
+      /* ---------- tool cards ---------- */
+      .tool {
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 22px; margin-top: 22px; scroll-margin-top: 76px;
+      }
+      .tool-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 4px; }
+      .tool-icon {
+        flex: 0 0 auto; width: 42px; height: 42px; border-radius: 10px;
+        background: var(--tint); color: var(--accent-dark);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .tool-icon svg { width: 24px; height: 24px; }
+      .tool h2 { font-size: 1.3rem; margin: 2px 0 2px; line-height: 1.25; }
+      .tool .sub { color: var(--muted); margin: 0; font-size: .95rem; }
+
+      .unit-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; margin: 14px 0 4px; }
+      .unit-toggle button {
+        border: 0; background: #fff; color: var(--muted); font: inherit; font-size: .88rem; font-weight: 600;
+        padding: 6px 14px; cursor: pointer; min-height: 2.25rem;
+      }
+      .unit-toggle button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+      .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+      .field label { display: block; font-size: .85rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+      .field input, .field select {
+        width: 100%; font: inherit; color: var(--ink);
+        border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; background: #fff;
+      }
+      .field input:disabled { background: var(--bg); color: var(--faint); }
+      .field .hint { font-size: .8rem; color: var(--faint); margin-top: 4px; }
+      .time-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+      .result {
+        background: var(--tint); border: 1px solid var(--tint-line); border-radius: 12px;
+        padding: 16px 18px; margin-top: 18px;
+      }
+      .result .big { font-size: clamp(2rem, 6vw, 2.7rem); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; color: var(--accent-dark); }
+      .result .big-label { font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-dark); margin-bottom: 2px; }
+      .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 14px; }
+      .stat { background: rgba(255,255,255,.75); border: 1px solid var(--tint-line); border-radius: 10px; padding: 10px 12px; }
+      .stat .v { font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
+      .stat .k { font-size: .82rem; color: var(--muted); font-weight: 600; }
+      .cat-pill {
+        display: inline-block; font-weight: 700; font-size: .95rem; color: #fff; background: var(--accent);
+        border-radius: 999px; padding: 4px 14px; margin-top: 6px;
+      }
+      .formula { font-size: .88rem; color: var(--muted); margin: 14px 0 0; }
+      .formula strong { color: var(--ink); }
+      .notice {
+        margin: 12px 0 0; font-size: .85rem; color: var(--muted);
+        border-top: 1px dashed var(--line); padding-top: 10px;
+      }
+      .warn {
+        display: none; margin-top: 12px; background: var(--warn-bg); border: 1px solid var(--warn-line);
+        color: var(--warn-ink); border-radius: 10px; padding: 10px 12px; font-size: .9rem; font-weight: 600;
+      }
+      .warn.show { display: block; }
+
+      table.pct { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .95rem; }
+      table.pct th, table.pct td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--tint-line); }
+      table.pct th { color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; }
+      table.pct td.w { font-weight: 700; }
+
+      .seg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+      .seg button {
+        border: 1px solid var(--line); background: #fff; border-radius: 999px; font: inherit; font-size: .9rem;
+        font-weight: 600; padding: 7px 16px; cursor: pointer; color: var(--ink); min-height: 2.25rem;
+      }
+      .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+      /* ---------- guides / faq / trust ---------- */
+      .section { margin-top: 40px; scroll-margin-top: 76px; }
+      .section > h2 { font-size: 1.55rem; margin: 0 0 6px; letter-spacing: -.01em; }
+      .section > .lede { color: var(--muted); margin: 0 0 16px; max-width: 64ch; }
+      .guide {
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 22px; margin-top: 16px;
+      }
+      .guide h3 { margin: 0 0 8px; font-size: 1.18rem; line-height: 1.3; }
+      .guide p { color: #334155; margin: 0 0 10px; }
+      .guide p:last-child { margin-bottom: 0; }
+      .worked {
+        background: var(--tint); border: 1px solid var(--tint-line); border-radius: 10px;
+        padding: 12px 14px; margin: 12px 0; font-size: .95rem;
+      }
+      .worked strong { color: var(--accent-dark); }
+
+      details.faq {
+        background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-top: 10px;
+      }
+      details.faq summary { cursor: pointer; font-weight: 700; padding: 14px 16px; list-style: none; }
+      details.faq summary::-webkit-details-marker { display: none; }
+      details.faq summary::after { content: "+"; float: right; color: var(--accent-dark); font-weight: 800; }
+      details.faq[open ] summary::after { content: "–"; }
+      details.faq .a { padding: 0 16px 16px; color: #334155; }
+      details.faq .a p { margin: 0; }
+
+      .trust-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+      .trust {
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+        scroll-margin-top: 76px;
+      }
+      .trust h3 { margin: 0 0 8px; font-size: 1.05rem; }
+      .trust p { margin: 0; color: #334155; font-size: .95rem; }
+
+      footer {
+        margin-top: 44px; border-top: 1px solid var(--line); padding-top: 18px;
+        color: var(--faint); font-size: .88rem; display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between;
+      }
+      @media (max-width: 520px) {
+        .tool { padding: 18px 16px; }
+        .guide { padding: 18px 16px; }
+        .fields { grid-template-columns: 1fr 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="topnav" aria-label="Calculators">
+      <div class="topnav-inner">
+        <a href="#tdee">TDEE</a>
+        <a href="#bmr">BMR</a>
+        <a href="#bmi">BMI</a>
+        <a href="#onerm">1RM</a>
+        <a href="#pace">Running Pace</a>
+        <a href="#ibw">Ideal Weight</a>
+        <a href="#guides">Guides</a>
+        <a href="#faq">FAQ</a>
+        <a href="#about">About</a>
+      </div>
+    </nav>
+
+    <div class="wrap">
+      <header class="intro">
+        <h1>Fitness calculators for calories, BMI, strength and pace</h1>
+        <p>Six free calculators that run entirely in your browser — no sign-up, nothing uploaded. They give estimates for healthy adults (18+) based on published formulas, each shown under its result so you can check the maths yourself.</p>
+        <div class="chips">
+          <a href="#tdee">TDEE &amp; calories</a>
+          <a href="#bmr">BMR</a>
+          <a href="#bmi">BMI</a>
+          <a href="#onerm">One-rep max</a>
+          <a href="#pace">Running pace</a>
+          <a href="#ibw">Ideal body weight</a>
+        </div>
+      </header>
+
+      <main>
+        <!-- ============ 1. TDEE ============ -->
+        <article class="tool" id="tdee">
+          <div class="tool-head">
+            <div class="tool-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.8-3.2 5-3.2 8.2a3.2 3.2 0 0 0 6.4 0c0-1-.4-1.9-.4-1.9s2.7 1.6 2.7 4.7a5.5 5.5 0 0 1-11 0C6.5 8.6 11 6.3 12 2.5z"/></svg>
+            </div>
+            <div>
+              <h2>TDEE &amp; Calorie Needs Calculator</h2>
+              <p class="sub">Your total daily energy expenditure — the calories that maintain your current weight — plus loss and gain targets.</p>
+            </div>
+          </div>
+
+          <div class="unit-toggle" role="group" aria-label="Units for TDEE calculator">
+            <button type="button" data-unit-for="tdee" data-unit="metric" aria-pressed="true">Metric (kg, cm)</button>
+            <button type="button" data-unit-for="tdee" data-unit="imperial" aria-pressed="false">Imperial (lb, in)</button>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label for="tdee-sex">Sex</label>
+              <select id="tdee-sex">
+                <option value="male" selected>Man</option>
+                <option value="female">Woman</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tdee-age">Age (years)</label>
+              <input id="tdee-age" type="number" inputmode="numeric" min="18" max="100" step="1" value="30" />
+            </div>
+            <div class="field">
+              <label for="tdee-weight">Weight (<span data-unit-label="tdee">kg</span>)</label>
+              <input id="tdee-weight" type="number" inputmode="decimal" min="1" step="0.1" value="80" />
+            </div>
+            <div class="field">
+              <label for="tdee-height">Height (<span data-unit-label="tdee">cm</span>)</label>
+              <input id="tdee-height" type="number" inputmode="decimal" min="1" step="0.1" value="180" />
+            </div>
+            <div class="field">
+              <label for="tdee-activity">Activity level</label>
+              <select id="tdee-activity">
+                <option value="1.2">Sedentary (×1.2) — desk job, little exercise</option>
+                <option value="1.375">Lightly active (×1.375) — exercise 1–3 days/week</option>
+                <option value="1.55" selected>Moderately active (×1.55) — exercise 3–5 days/week</option>
+                <option value="1.725">Very active (×1.725) — exercise 6–7 days/week</option>
+                <option value="1.9">Extremely active (×1.9) — physical job or twice-daily training</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="result" aria-live="polite">
+            <div class="big-label">TDEE — maintenance calories</div>
+            <div class="big"><span id="tdee-out">2,759</span> <span style="font-size:1.1rem;font-weight:700;">kcal/day</span></div>
+            <div class="stats">
+              <div class="stat"><div class="v" id="tdee-bmr">1,780</div><div class="k">BMR (kcal/day)</div></div>
+              <div class="stat"><div class="v" id="tdee-loss">2,259</div><div class="k">Weight loss target (−500)</div></div>
+              <div class="stat"><div class="v" id="tdee-gain">3,059</div><div class="k">Muscle gain target (+300)</div></div>
+            </div>
+          </div>
+
+          <p class="formula"><strong>Formula:</strong> Mifflin–St Jeor — men: BMR = 10 × weight (kg) + 6.25 × height (cm) − 5 × age + 5; women: same, − 161 instead of + 5. TDEE = BMR × activity factor. <strong>Source:</strong> Mifflin et al., <em>American Journal of Clinical Nutrition</em>, 1990.</p>
+          <p class="notice">Estimates only — for healthy adults — not medical advice; consult a healthcare professional.</p>
+        </article>
+
+        <!-- ============ 2. BMR ============ -->
+        <article class="tool" id="bmr">
+          <div class="tool-head">
+            <div class="tool-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div>
+              <h2>BMR Calculator</h2>
+              <p class="sub">Your basal metabolic rate — the calories your body burns at complete rest, before any activity is added.</p>
+            </div>
+          </div>
+
+          <div class="unit-toggle" role="group" aria-label="Units for BMR calculator">
+            <button type="button" data-unit-for="bmr" data-unit="metric" aria-pressed="true">Metric (kg, cm)</button>
+            <button type="button" data-unit-for="bmr" data-unit="imperial" aria-pressed="false">Imperial (lb, in)</button>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label for="bmr-sex">Sex</label>
+              <select id="bmr-sex">
+                <option value="male">Man</option>
+                <option value="female" selected>Woman</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bmr-age">Age (years)</label>
+              <input id="bmr-age" type="number" inputmode="numeric" min="18" max="100" step="1" value="35" />
+            </div>
+            <div class="field">
+              <label for="bmr-weight">Weight (<span data-unit-label="bmr">kg</span>)</label>
+              <input id="bmr-weight" type="number" inputmode="decimal" min="1" step="0.1" value="70" />
+            </div>
+            <div class="field">
+              <label for="bmr-height">Height (<span data-unit-label="bmr">cm</span>)</label>
+              <input id="bmr-height" type="number" inputmode="decimal" min="1" step="0.1" value="165" />
+            </div>
+          </div>
+
+          <div class="result" aria-live="polite">
+            <div class="big-label">Basal metabolic rate</div>
+            <div class="big"><span id="bmr-out">1,395</span> <span style="font-size:1.1rem;font-weight:700;">kcal/day</span></div>
+            <div class="stats">
+              <div class="stat"><div class="v" id="bmr-week">9,767</div><div class="k">Per week at rest (kcal)</div></div>
+              <div class="stat"><div class="v" id="bmr-note">Mifflin–St Jeor</div><div class="k">Equation used</div></div>
+            </div>
+          </div>
+
+          <p class="formula"><strong>Formula:</strong> Mifflin–St Jeor only — men: 10 × kg + 6.25 × cm − 5 × age + 5; women: 10 × kg + 6.25 × cm − 5 × age − 161. <strong>Source:</strong> Mifflin et al., <em>American Journal of Clinical Nutrition</em>, 1990.</p>
+          <p class="notice">Estimates only — for healthy adults — not medical advice; consult a healthcare professional.</p>
+        </article>
+
+        <!-- ============ 3. BMI ============ -->
+        <article class="tool" id="bmi">
+          <div class="tool-head">
+            <div class="tool-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1.5 13.5a1 1 0 0 1-1 1.1H5.5a1 1 0 0 1-1-1.1L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+            </div>
+            <div>
+              <h2>BMI Calculator</h2>
+              <p class="sub">Body mass index with the WHO adult categories, plus the healthy weight range for your height.</p>
+            </div>
+          </div>
+
+          <div class="unit-toggle" role="group" aria-label="Units for BMI calculator">
+            <button type="button" data-unit-for="bmi" data-unit="metric" aria-pressed="true">Metric (kg, cm)</button>
+            <button type="button" data-unit-for="bmi" data-unit="imperial" aria-pressed="false">Imperial (lb, in)</button>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label for="bmi-weight">Weight (<span data-unit-label="bmi">kg</span>)</label>
+              <input id="bmi-weight" type="number" inputmode="decimal" min="1" step="0.1" value="80" />
+            </div>
+            <div class="field">
+              <label for="bmi-height">Height (<span data-unit-label="bmi">cm</span>)</label>
+              <input id="bmi-height" type="number" inputmode="decimal" min="1" step="0.1" value="180" />
+            </div>
+          </div>
+
+          <div class="result" aria-live="polite">
+            <div class="big-label">Your BMI</div>
+            <div class="big" id="bmi-out">24.69</div>
+            <div><span class="cat-pill" id="bmi-cat">Healthy weight</span></div>
+            <div class="stats">
+              <div class="stat"><div class="v" id="bmi-range">59.9–80.7 kg</div><div class="k">Healthy weight range for your height</div></div>
+              <div class="stat"><div class="v">18.5–24.9</div><div class="k">Healthy BMI band (WHO)</div></div>
+            </div>
+          </div>
+
+          <p class="formula"><strong>Formula:</strong> BMI = weight (kg) ÷ height (m)². Categories (WHO, adults): under 18.5 underweight; 18.5–24.9 healthy; 25–29.9 overweight; 30–34.9 obesity class 1; 35–39.9 class 2; 40+ class 3. Healthy range = 18.5 × height² to 24.9 × height². <strong>Source:</strong> World Health Organization adult BMI classification.</p>
+          <p class="notice">Estimates only — for healthy adults — not medical advice; consult a healthcare professional.</p>
+        </article>
+
+        <!-- ============ 4. One-rep max ============ -->
+        <article class="tool" id="onerm">
+          <div class="tool-head">
+            <div class="tool-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>
+            </div>
+            <div>
+              <h2>One-Rep Max Calculator</h2>
+              <p class="sub">Estimate your 1RM from a submaximal set — no risky max attempt needed. Averages the Epley and Brzycki formulas.</p>
+            </div>
+          </div>
+
+          <div class="unit-toggle" role="group" aria-label="Units for one-rep max calculator">
+            <button type="button" data-unit-for="onerm" data-unit="metric" aria-pressed="true">Kilograms (kg)</button>
+            <button type="button" data-unit-for="onerm" data-unit="imperial" aria-pressed="false">Pounds (lb)</button>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label for="orm-weight">Weight lifted (<span data-unit-label="onerm">kg</span>)</label>
+              <input id="orm-weight" type="number" inputmode="decimal" min="1" step="0.5" value="100" />
+            </div>
+            <div class="field">
+              <label for="orm-reps">Reps completed</label>
+              <input id="orm-reps" type="number" inputmode="numeric" min="1" max="30" step="1" value="5" />
+              <div class="hint">Use a set taken close to failure with good form.</div>
+            </div>
+          </div>
+
+          <div class="warn" id="orm-warn" role="note">Above 10 reps these estimates get unreliable — fatigue, not strength, starts to dominate the set. Use a heavier set of 2–10 reps for a better estimate.</div>
+
+          <div class="result" aria-live="polite">
+            <div class="big-label">Estimated one-rep max</div>
+            <div class="big"><span id="orm-out">114.58</span> <span style="font-size:1.1rem;font-weight:700;" data-unit-label="onerm">kg</span></div>
+            <div class="stats">
+              <div class="stat"><div class="v" id="orm-epley">116.67</div><div class="k">Epley estimate (<span data-unit-label="onerm">kg</span>)</div></div>
+              <div class="stat"><div class="v" id="orm-brzycki">112.50</div><div class="k">Brzycki estimate (<span data-unit-label="onerm">kg</span>)</div></div>
+            </div>
+            <table class="pct" aria-label="Percentage table of estimated one-rep max">
+              <thead><tr><th>% of 1RM</th><th>Weight (<span data-unit-label="onerm">kg</span>)</th><th>Typical use</th></tr></thead>
+              <tbody id="orm-table">
+                <tr><td>90%</td><td class="w">103.13</td><td>Heavy singles &amp; doubles</td></tr>
+                <tr><td>80%</td><td class="w">91.67</td><td>Strength sets of ~8</td></tr>
+                <tr><td>70%</td><td class="w">80.21</td><td>Hypertrophy sets of ~12</td></tr>
+                <tr><td>60%</td><td class="w">68.75</td><td>Technique &amp; volume work</td></tr>
+                <tr><td>50%</td><td class="w">57.29</td><td>Warm-ups &amp; speed work</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="formula"><strong>Formulas:</strong> Epley — 1RM = weight × (1 + reps ÷ 30); Brzycki — 1RM = weight × 36 ÷ (37 − reps). The headline number is the average of the two. <strong>Sources:</strong> Epley (1985); Brzycki (1993), <em>Journal of Physical Education, Recreation &amp; Dance</em>.</p>
+          <p class="notice">Estimates only — for healthy adults — not medical advice; consult a healthcare professional.</p>
+        </article>
+
+        <!-- ============ 5. Running pace ============ -->
+        <article class="tool" id="pace">
+          <div class="tool-head">
+            <div class="tool-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.5 2.5M9 2.5h6"/></svg>
+            </div>
+            <div>
+              <h2>Running Pace Calculator</h2>
+              <p class="sub">Enter any two of distance, time and pace — the third is calculated for you.</p>
+            </div>
+          </div>
+
+          <div class="seg" role="group" aria-label="What to calculate">
+            <button type="button" data-pace-mode="pace" aria-pressed="true">Calculate pace</button>
+            <button type="button" data-pace-mode="time" aria-pressed="false">Calculate time</button>
+            <button type="button" data-pace-mode="distance" aria-pressed="false">Calculate distance</button>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label for="pace-dist">Distance</label>
+              <input id="pace-dist" type="number" inputmode="decimal" min="0" step="0.01" value="5" />
+            </div>
+            <div class="field">
+              <label for="pace-dist-unit">Distance unit</label>
+              <select id="pace-dist-unit">
+                <option value="km" selected>Kilometres</option>
+                <option value="mi">Miles</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Time (h : m : s)</label>
+              <div class="time-fields">
+                <input id="pace-th" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Time hours" />
+                <input id="pace-tm" type="number" inputmode="numeric" min="0" max="59" step="1" value="30" aria-label="Time minutes" />
+                <input id="pace-ts" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" aria-label="Time seconds" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Pace (min : sec per km)</label>
+              <div class="time-fields" style="grid-template-columns:1fr 1fr;">
+                <input id="pace-pm" type="number" inputmode="numeric" min="0" step="1" value="6" aria-label="Pace minutes per kilometre" />
+                <input id="pace-ps" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" aria-label="Pace seconds per kilometre" />
+              </div>
+            </div>
+          </div>
+
+          <div class="result" aria-live="polite">
+            <div class="big-label">Pace per kilometre</div>
+            <div class="big" id="pace-out">6:00 <span style="font-size:1.1rem;font-weight:700;">/km</span></div>
+            <div class="stats">
+              <div class="stat"><div class="v" id="pace-mile">9:39 /mi</div><div class="k">Pace per mile</div></div>
+              <div class="stat"><div class="v" id="pace-kmh">10.00 km/h</div><div class="k">Speed</div></div>
+              <div class="stat"><div class="v" id="pace-mph">6.21 mph</div><div class="k">Speed</div></div>
+              <div class="stat"><div class="v" id="pace-summary">5 km in 30:00</div><div class="k">Your run</div></div>
+            </div>
+          </div>
+
+          <p class="formula"><strong>Formula:</strong> pace = time ÷ distance; speed = distance ÷ time. 1 mile = 1.609344 km. Enter any two values and pick what to solve for above.</p>
+          <p class="notice">Estimates only — for healthy adults — not medical advice; consult a healthcare professional.</p>
+        </article>
+
+        <!-- ============ 6. Ideal body weight ============ -->
+        <article class="tool" id="ibw">
+          <div class="tool-head">
+            <div class="tool-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9.5L12 4l8 5.5V20"/><path d="M2.5 20h19"/><path d="M12 20v-6"/></svg>
+            </div>
+            <div>
+              <h2>Ideal Body Weight Calculator</h2>
+              <p class="sub">The Devine formula next to the healthy BMI band for your height — a reference point, not a target.</p>
+            </div>
+          </div>
+
+          <div class="unit-toggle" role="group" aria-label="Units for ideal body weight calculator">
+            <button type="button" data-unit-for="ibw" data-unit="metric" aria-pressed="true">Metric (cm)</button>
+            <button type="button" data-unit-for="ibw" data-unit="imperial" aria-pressed="false">Imperial (in)</button>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label for="ibw-sex">Sex</label>
+              <select id="ibw-sex">
+                <option value="male" selected>Man</option>
+                <option value="female">Woman</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ibw-height">Height (<span data-unit-label="ibw">cm</span>)</label>
+              <input id="ibw-height" type="number" inputmode="decimal" min="1" step="0.1" value="180" />
+            </div>
+          </div>
+
+          <div class="result" aria-live="polite">
+            <div class="big-label">Devine ideal body weight</div>
+            <div class="big"><span id="ibw-out">75.0</span> <span style="font-size:1.1rem;font-weight:700;">kg</span></div>
+            <div class="stats">
+              <div class="stat"><div class="v" id="ibw-band">59.9–80.7 kg</div><div class="k">Healthy BMI band for your height</div></div>
+              <div class="stat"><div class="v" id="ibw-lb">165.3 lb</div><div class="k">Devine weight in pounds</div></div>
+            </div>
+          </div>
+
+          <p class="formula"><strong>Formula:</strong> Devine (1974) — men: 50 kg + 2.3 kg for each inch over 5 ft; women: 45.5 kg + 2.3 kg per inch over 5 ft. Devine is a 1974 dosing heuristic, created to calculate medication doses — treat it as a reference point, not a target. The healthy BMI band (18.5–24.9 × height²) is the more useful range. <strong>Source:</strong> Devine, <em>American Journal of Hospital Pharmacy</em>, 1974.</p>
+          <p class="notice">Estimates only — for healthy adults — not medical advice; consult a healthcare professional.</p>
+        </article>
+
+        <!-- ============ Guides ============ -->
+        <section class="section" id="guides">
+          <h2>Guides</h2>
+          <p class="lede">Short, practical explainers with the maths worked through in full, using the same default examples as the calculators above.</p>
+
+          <article class="guide">
+            <h3>TDEE explained: how many calories you actually need</h3>
+            <p>TDEE — total daily energy expenditure — is the number of calories you burn across a whole day: your resting metabolism, the food you digest, and every step, workout and fidget in between. It matters because it is the anchor for every calorie goal. Eat at your TDEE and your weight holds roughly steady; eat below it and you lose; eat above it and you gain.</p>
+            <div class="worked"><strong>Worked example.</strong> A 30-year-old man, 80 kg, 180 cm. Mifflin–St Jeor gives BMR = 10 × 80 + 6.25 × 180 − 5 × 30 + 5 = <strong>1,780 kcal</strong>. Moderately active (×1.55): 1,780 × 1.55 = <strong>2,759 kcal/day</strong> to maintain his weight. A gentle deficit of 500 kcal puts a loss target at 2,259 kcal/day; a lean surplus of +300 puts a muscle-gain target at 3,059 kcal/day.</div>
+            <p>The biggest error source is not the equation — it is the activity level. The gap between “lightly active” (×1.375) and “moderately active” (×1.55) is about 300 kcal a day for this man, and most people overestimate how active they are. A desk job with three gym sessions a week is usually “lightly” or low-end “moderately” active, not “very” active.</p>
+            <p>So treat any TDEE number as a first draft. Hold your calories steady for 2–3 weeks and watch your weight trend: if it is flat, the estimate is right; if it drifts, adjust by 100–200 kcal and re-check. Your own trend data beats any formula.</p>
+          </article>
+
+          <article class="guide">
+            <h3>BMR vs TDEE: the two numbers every calorie plan starts from</h3>
+            <p>BMR and TDEE get used interchangeably, but they are different numbers and confusing them is the most common calorie-planning mistake. Your BMR (basal metabolic rate) is what your body burns at complete rest — the cost of breathing, circulation, temperature and cell repair, with zero activity. Your TDEE is BMR scaled up by everything you actually do.</p>
+            <div class="worked"><strong>Worked example.</strong> A 35-year-old woman, 70 kg, 165 cm. Mifflin–St Jeor gives BMR = 10 × 70 + 6.25 × 165 − 5 × 35 − 161 = <strong>1,395 kcal/day</strong>. At a moderately active ×1.55, her TDEE is about <strong>2,160 kcal/day</strong>. The 765 kcal gap between the two numbers is her entire daily activity — which is why eating “at BMR” by accident is a much bigger deficit than most people intend.</div>
+            <p>The practical rule: plan your calories from TDEE, never from BMR. BMR is a floor reference, not a target. And floors matter in the other direction too — as a general safety bound, do not go below 1,200 kcal/day for women or 1,500 kcal/day for men without professional supervision.</p>
+          </article>
+
+          <article class="guide">
+            <h3>How to estimate your 1RM without maxing out</h3>
+            <p>Your one-rep max (1RM) anchors almost every strength programme — percentages of 1RM set the weights for heavy, moderate and light days. But testing a true max is fatiguing and, for newer lifters, risky. The safer route: take a hard set of 2–10 reps close to failure and let a formula project the max.</p>
+            <div class="worked"><strong>Worked example.</strong> You lift 100 kg for 5 reps. Epley: 100 × (1 + 5 ÷ 30) = <strong>116.7 kg</strong>. Brzycki: 100 × 36 ÷ (37 − 5) = <strong>112.5 kg</strong>. The two disagree slightly, so this calculator averages them: an estimated 1RM of <strong>114.6 kg</strong>. Training weights follow from it — 90% is about 103 kg, 80% about 92 kg, 70% about 80 kg.</div>
+            <p>The formulas agree best at 2–10 reps. Below that range a single is the max itself; above 10 reps, local fatigue and technique breakdown make the projection drift, sometimes by a lot. Pick a weight you can lift cleanly for about five reps, stop one rep short of failure, and use the average — then let your actual training confirm it over the following weeks.</p>
+          </article>
+        </section>
+
+        <!-- ============ FAQ ============ -->
+        <section class="section" id="faq">
+          <h2>Frequently asked questions</h2>
+          <p class="lede">Straight answers about what these numbers mean — and what they don't.</p>
+
+          <details class="faq">
+            <summary>What is TDEE?</summary>
+            <div class="a"><p>TDEE (total daily energy expenditure) is an estimate of how many calories you burn in a full day, including all activity. It is calculated by multiplying your BMR by an activity factor — here, from 1.2 for sedentary days to 1.9 for extremely active ones. Eating near your TDEE should keep your weight roughly stable.</p></div>
+          </details>
+          <details class="faq">
+            <summary>How accurate is the Mifflin–St Jeor equation?</summary>
+            <div class="a"><p>It is the most accurate widely used BMR formula for healthy adults, but it is still an estimate: research finds it lands within about 10% of measured BMR for most people, and individual results vary. Treat the output as a starting point and adjust using your real weight trend over 2–3 weeks.</p></div>
+          </details>
+          <details class="faq">
+            <summary>What is a one-rep max and which formula should I trust?</summary>
+            <div class="a"><p>A one-rep max (1RM) is the most weight you can lift once with good form. This calculator averages the Epley and Brzycki formulas, which usually agree closely for sets of 2–10 reps. Trust the estimate less above 10 reps, and never test a true max without experience and a spotter.</p></div>
+          </details>
+          <details class="faq">
+            <summary>Is BMI reliable?</summary>
+            <div class="a"><p>BMI is a useful population-level screening number, but it cannot tell muscle from fat. Muscular athletes often score “overweight” while being lean, and BMI can understate risk for older adults who have lost muscle. Read it alongside waist size, strength, fitness and how you feel — and ask a professional for a full picture.</p></div>
+          </details>
+          <details class="faq">
+            <summary>What is ideal body weight (Devine)?</summary>
+            <div class="a"><p>The Devine formula (1974) estimates weight from height alone: 50 kg for a man at 5 ft (45.5 kg for a woman), plus 2.3 kg for each inch above 5 ft. It was created to calculate drug doses, not as a health target — the healthy BMI band for your height is the more useful reference.</p></div>
+          </details>
+          <details class="faq">
+            <summary>Are these numbers medical advice?</summary>
+            <div class="a"><p>No. Everything here is a general estimate for healthy adults, provided for information only. It is not medical advice and does not diagnose or treat anything. Talk to a doctor, dietitian or qualified coach before making significant changes to your diet, training or medication.</p></div>
+          </details>
+        </section>
+
+        <!-- ============ Trust ============ -->
+        <section class="section" id="trust">
+          <h2>About this site</h2>
+          <div class="trust-grid">
+            <div class="trust" id="about">
+              <h3>About</h3>
+              <p>Fitness Calculators is a small, free set of browser-based tools for healthy adults: TDEE and calorie needs, BMR, BMI, one-rep max, running pace and ideal body weight. Every result shows the formula and source behind it, so you can verify the maths rather than take it on trust. The numbers are estimates for planning and learning — not a substitute for professional advice.</p>
+            </div>
+            <div class="trust" id="privacy">
+              <h3>Privacy</h3>
+              <p>Nothing is uploaded or stored. Every calculation runs entirely in your browser on this page — your age, weight, height and results never leave your device, are never saved, and there are no accounts, cookies or tracking scripts involved.</p>
+            </div>
+            <div class="trust" id="terms">
+              <h3>Terms</h3>
+              <p>These calculators are provided free for general information. Results are estimates based on published formulas and may not match your individual measurements. They are not medical advice and must not be used to diagnose or treat any condition. Use the tools at your own discretion and consult a qualified professional for personal health decisions.</p>
+            </div>
+            <div class="trust" id="disclosure">
+              <h3>Affiliate Disclosure</h3>
+              <p>This site contains no affiliate links yet and earns no money from recommendations. If that ever changes, the affected links will be clearly marked and this disclosure updated before they go live.</p>
+            </div>
+            <div class="trust" id="contact">
+              <h3>Contact</h3>
+              <p>Questions, corrections or formula suggestions are welcome at <a href="mailto:janmeshverma6@gmail.com">janmeshverma6@gmail.com</a>. If you spot a calculation you think is wrong, include the inputs you used so it can be reproduced and checked.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span>Fitness Calculators — free, no sign-up, runs 100% in your browser.</span>
+        <span>Revenue $0.00 — traffic no data — monetization not active.</span>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+      var $ = function (id) { return document.getElementById(id); };
+      var LB = 2.2046226218;          // pounds per kilogram
+      var MI = 1.609344;              // kilometres per mile
+      function r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+      function fmtInt(x) { return Math.round(x).toLocaleString("en-US"); }
+      function fmt1(x) { return r2(x).toFixed(1); }
+      function fmt2(x) { return r2(x).toFixed(2); }
+      function num(el) { var v = parseFloat(el.value); return isFinite(v) ? v : NaN; }
+      function on(id, ev, fn) { $(id).addEventListener(ev, fn); }
+
+      function mifflin(sex, age, kg, cm) {
+        return 10 * kg + 6.25 * cm - 5 * age + (sex === "male" ? 5 : -161);
+      }
+
+      /* ---------- unit toggles for weight/height tools ---------- */
+      var units = { tdee: "metric", bmr: "metric", bmi: "metric", onerm: "metric", ibw: "metric" };
+      var weightField = { tdee: "tdee-weight", bmr: "bmr-weight", bmi: "bmi-weight", onerm: "orm-weight" };
+      var heightField = { tdee: "tdee-height", bmr: "bmr-height", bmi: "bmi-height", ibw: "ibw-height" };
+      var unitNames = {
+        metric: { w: "kg", h: "cm" },
+        imperial: { w: "lb", h: "in" }
+      };
+      function refreshUnitLabels(tool) {
+        var labels = document.querySelectorAll('[data-unit-label="' + tool + '"]');
+        for (var i = 0; i < labels.length; i++) {
+          var isWeight = labels[i].closest && labels[i].closest("label") && labels[i].closest("label").textContent.indexOf("Weight") === 0;
+          labels[i].textContent = (tool === "ibw") ? unitNames[units[tool]].h
+            : (tool === "onerm") ? unitNames[units[tool]].w
+            : (isWeight ? unitNames[units[tool]].w : unitNames[units[tool]].h);
+        }
+      }
+      function setUnit(tool, unit) {
+        if (units[tool] === unit) return;
+        var toImp = unit === "imperial";
+        var wf = weightField[tool], hf = heightField[tool];
+        if (wf && isFinite(num($(wf)))) {
+          $(wf).value = fmt1(toImp ? num($(wf)) * LB : num($(wf)) / LB);
+        }
+        if (hf && isFinite(num($(hf)))) {
+          $(hf).value = fmt1(toImp ? num($(hf)) / 2.54 : num($(hf)) * 2.54);
+        }
+        units[tool] = unit;
+        var btns = document.querySelectorAll('[data-unit-for="' + tool + '"]');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-unit") === unit ? "true" : "false");
+        }
+        refreshUnitLabels(tool);
+        recalcAll();
+      }
+      var toggleBtns = document.querySelectorAll("[data-unit-for]");
+      for (var ti = 0; ti < toggleBtns.length; ti++) {
+        toggleBtns[ti].addEventListener("click", function () {
+          setUnit(this.getAttribute("data-unit-for"), this.getAttribute("data-unit"));
+        });
+      }
+      function toKg(tool, v) { return units[tool] === "imperial" ? v / LB : v; }
+      function toCm(tool, v) { return units[tool] === "imperial" ? v * 2.54 : v; }
+      function fromKg(tool, kg) { return units[tool] === "imperial" ? kg * LB : kg; }
+
+      /* ---------- 1. TDEE ---------- */
+      function calcTdee() {
+        var kg = toKg("tdee", num($("tdee-weight")));
+        var cm = toCm("tdee", num($("tdee-height")));
+        var age = num($("tdee-age"));
+        var factor = parseFloat($("tdee-activity").value);
+        if (!(kg > 0 && cm > 0 && age > 0)) { $("tdee-out").textContent = "—"; return; }
+        var bmr = mifflin($("tdee-sex").value, age, kg, cm);
+        var tdee = bmr * factor;
+        $("tdee-out").textContent = fmtInt(tdee);
+        $("tdee-bmr").textContent = fmtInt(bmr);
+        $("tdee-loss").textContent = fmtInt(tdee - 500);
+        $("tdee-gain").textContent = fmtInt(tdee + 300);
+      }
+
+      /* ---------- 2. BMR ---------- */
+      function calcBmr() {
+        var kg = toKg("bmr", num($("bmr-weight")));
+        var cm = toCm("bmr", num($("bmr-height")));
+        var age = num($("bmr-age"));
+        if (!(kg > 0 && cm > 0 && age > 0)) { $("bmr-out").textContent = "—"; return; }
+        var bmr = mifflin($("bmr-sex").value, age, kg, cm);
+        $("bmr-out").textContent = fmtInt(bmr);
+        $("bmr-week").textContent = fmtInt(bmr * 7);
+      }
+
+      /* ---------- 3. BMI ---------- */
+      function bmiCategory(bmi) {
+        if (bmi < 18.5) return "Underweight";
+        if (bmi < 25) return "Healthy weight";
+        if (bmi < 30) return "Overweight";
+        if (bmi < 35) return "Obesity class 1";
+        if (bmi < 40) return "Obesity class 2";
+        return "Obesity class 3";
+      }
+      function calcBmi() {
+        var kg = toKg("bmi", num($("bmi-weight")));
+        var cm = toCm("bmi", num($("bmi-height")));
+        if (!(kg > 0 && cm > 0)) { $("bmi-out").textContent = "—"; return; }
+        var m = cm / 100;
+        var bmi = r2(kg / (m * m));
+        $("bmi-out").textContent = fmt2(bmi);
+        $("bmi-cat").textContent = bmiCategory(bmi);
+        var lo = fromKg("bmi", 18.5 * m * m), hi = fromKg("bmi", 24.9 * m * m);
+        $("bmi-range").textContent = fmt1(lo) + "–" + fmt1(hi) + " " + unitNames[units.bmi].w;
+      }
+
+      /* ---------- 4. One-rep max ---------- */
+      function calcOrm() {
+        var w = num($("orm-weight"));
+        var reps = num($("orm-reps"));
+        $("orm-warn").className = "warn" + (reps > 10 ? " show" : "");
+        if (!(w > 0 && reps >= 1)) { $("orm-out").textContent = "—"; return; }
+        reps = Math.floor(reps);
+        var epley, brzycki, est;
+        if (reps === 1) {
+          epley = w; brzycki = w; est = w;
+        } else {
+          epley = w * (1 + reps / 30);
+          brzycki = w * 36 / (37 - reps);
+          est = (epley + brzycki) / 2;
+        }
+        $("orm-out").textContent = fmt2(est);
+        $("orm-epley").textContent = fmt2(epley);
+        $("orm-brzycki").textContent = fmt2(brzycki);
+        var pcts = [90, 80, 70, 60, 50];
+        var uses = ["Heavy singles & doubles", "Strength sets of ~8", "Hypertrophy sets of ~12", "Technique & volume work", "Warm-ups & speed work"];
+        var html = "";
+        for (var i = 0; i < pcts.length; i++) {
+          html += "<tr><td>" + pcts[i] + "%</td><td class=\"w\">" + fmt2(est * pcts[i] / 100) + "</td><td>" + uses[i] + "</td></tr>";
+        }
+        $("orm-table").innerHTML = html;
+      }
+
+      /* ---------- 5. Running pace ---------- */
+      var paceMode = "pace";
+      function fmtClock(totalSec) {
+        totalSec = Math.round(totalSec);
+        var h = Math.floor(totalSec / 3600), m = Math.floor((totalSec % 3600) / 60), s = totalSec % 60;
+        function p(n) { return (n < 10 ? "0" : "") + n; }
+        return h > 0 ? h + ":" + p(m) + ":" + p(s) : m + ":" + p(s);
+      }
+      function setPaceMode(mode) {
+        paceMode = mode;
+        var btns = document.querySelectorAll("[data-pace-mode]");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-pace-mode") === mode ? "true" : "false");
+        }
+        $("pace-dist").disabled = mode === "distance";
+        $("pace-th").disabled = $("pace-tm").disabled = $("pace-ts").disabled = mode === "time";
+        $("pace-pm").disabled = $("pace-ps").disabled = mode === "pace";
+        calcPace();
+      }
+      var modeBtns = document.querySelectorAll("[data-pace-mode]");
+      for (var mi = 0; mi < modeBtns.length; mi++) {
+        modeBtns[mi].addEventListener("click", function () { setPaceMode(this.getAttribute("data-pace-mode")); });
+      }
+      function calcPace() {
+        var distVal = num($("pace-dist"));
+        var distKm = $("pace-dist-unit").value === "mi" ? distVal * MI : distVal;
+        var timeSec = num($("pace-th")) * 3600 + num($("pace-tm")) * 60 + num($("pace-ts"));
+        var paceSecKm = num($("pace-pm")) * 60 + num($("pace-ps"));
+        if (paceMode === "pace") {
+          if (!(distKm > 0 && timeSec > 0)) { $("pace-out").textContent = "—"; return; }
+          paceSecKm = timeSec / distKm;
+          var pm = Math.floor(paceSecKm / 60), ps = Math.round(paceSecKm % 60);
+          if (ps === 60) { pm += 1; ps = 0; }
+          $("pace-pm").value = pm; $("pace-ps").value = ps;
+        } else if (paceMode === "time") {
+          if (!(distKm > 0 && paceSecKm > 0)) { $("pace-out").textContent = "—"; return; }
+          timeSec = paceSecKm * distKm;
+          $("pace-th").value = Math.floor(timeSec / 3600);
+          $("pace-tm").value = Math.floor((timeSec % 3600) / 60);
+          $("pace-ts").value = Math.round(timeSec % 60);
+        } else {
+          if (!(timeSec > 0 && paceSecKm > 0)) { $("pace-out").textContent = "—"; return; }
+          distKm = timeSec / paceSecKm;
+          distVal = $("pace-dist-unit").value === "mi" ? distKm / MI : distKm;
+          $("pace-dist").value = fmt2(distVal);
+        }
+        var speedKmh = distKm / (timeSec / 3600);
+        $("pace-out").innerHTML = fmtClock(paceSecKm) + " <span style=\"font-size:1.1rem;font-weight:700;\">/km</span>";
+        $("pace-mile").textContent = fmtClock(paceSecKm * MI) + " /mi";
+        $("pace-kmh").textContent = fmt2(speedKmh) + " km/h";
+        $("pace-mph").textContent = fmt2(speedKmh / MI) + " mph";
+        $("pace-summary").textContent = fmt2($("pace-dist-unit").value === "mi" ? distKm / MI : distKm) + " " + $("pace-dist-unit").value + " in " + fmtClock(timeSec);
+      }
+
+      /* ---------- 6. Ideal body weight ---------- */
+      function calcIbw() {
+        var cm = toCm("ibw", num($("ibw-height")));
+        if (!(cm > 0)) { $("ibw-out").textContent = "—"; return; }
+        var inches = cm / 2.54;
+        var base = $("ibw-sex").value === "male" ? 50 : 45.5;
+        var devine = base + 2.3 * (inches - 60);
+        var m = cm / 100;
+        $("ibw-out").textContent = fmt1(devine);
+        $("ibw-band").textContent = fmt1(18.5 * m * m) + "–" + fmt1(24.9 * m * m) + " kg";
+        $("ibw-lb").textContent = fmt1(devine * LB) + " lb";
+      }
+
+      function recalcAll() { calcTdee(); calcBmr(); calcBmi(); calcOrm(); calcPace(); calcIbw(); }
+
+      var inputIds = ["tdee-sex", "tdee-age", "tdee-weight", "tdee-height", "tdee-activity",
+        "bmr-sex", "bmr-age", "bmr-weight", "bmr-height",
+        "bmi-weight", "bmi-height", "orm-weight", "orm-reps",
+        "pace-dist", "pace-dist-unit", "pace-th", "pace-tm", "pace-ts", "pace-pm", "pace-ps",
+        "ibw-sex", "ibw-height"];
+      for (var ii = 0; ii < inputIds.length; ii++) {
+        on(inputIds[ii], "input", recalcAll);
+        on(inputIds[ii], "change", recalcAll);
+      }
+      setPaceMode("pace");
+      recalcAll();
+    </script>
+  </body>
+</html>
